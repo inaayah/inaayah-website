@@ -62,7 +62,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, isGamesRoute = false
                 <li><a href="https://arcade.inaayah.dev" target="_blank" rel="noreferrer" className="nav-link">Inaayah Web Arcade ↗</a></li>
                 <li><a href="/games#vigilante-red-city" onClick={(event) => navigateToSection(event, '/games', 'vigilante-red-city')} className="nav-link">Vigilante: Red City</a></li>
                 <li><a href="/games#aether-rush" onClick={(event) => navigateToSection(event, '/games', 'aether-rush')} className="nav-link">AetherRush 3D</a></li>
-                <li><a href="https://arcade.inaayah.dev/eyetest" target="_blank" rel="noreferrer" className="nav-link">Optik: Daily EyeTest ↗</a></li>
                 <li><a href="https://kettle-court.inaayah.dev/" target="_blank" rel="noreferrer" className="nav-link">Kettle Court ↗</a></li>
                 <li><a href="/games#games" onClick={(event) => navigateToSection(event, '/games', 'games')} className="nav-link">Cyber Tactics</a></li>
               </ul>

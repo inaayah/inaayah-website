@@ -1,6 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { Play, Download, CheckCircle, ArrowUpRight, ChevronDown, Sparkles, Globe } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Play, Download, CheckCircle, ArrowUpRight, ChevronDown, Sparkles, Globe, Shuffle } from 'lucide-react';
 import { fetchGamesVersions } from '../lib/releases';
+import {
+  ARCADE_GAMES,
+  QUICK_PICK_IDS,
+  getArcadeDayNumber,
+  getDailyArcadeSpotlightIndex,
+} from '../data/arcadeCatalog';
 
 interface GamesSectionProps {
   isStandalonePage?: boolean;
@@ -8,6 +14,19 @@ interface GamesSectionProps {
 
 export const GamesSection: React.FC<GamesSectionProps> = ({ isStandalonePage = false }) => {
   const [versions, setVersions] = useState<Record<string, string>>({});
+  const dayNumber = useMemo(() => getArcadeDayNumber(), []);
+  const [spotlightIndex, setSpotlightIndex] = useState<number>(() =>
+    getDailyArcadeSpotlightIndex()
+  );
+  const spotlightGame = ARCADE_GAMES[spotlightIndex] ?? ARCADE_GAMES[0];
+  const quickPickGames = useMemo(
+    () =>
+      QUICK_PICK_IDS.map((id) => ARCADE_GAMES.find((g) => g.id === id)).filter(
+        (g): g is (typeof ARCADE_GAMES)[number] => Boolean(g)
+      ),
+    []
+  );
+
   useEffect(() => {
     fetchGamesVersions().then(setVersions);
   }, []);
@@ -180,9 +199,9 @@ export const GamesSection: React.FC<GamesSectionProps> = ({ isStandalonePage = f
             </div>
           </article>
 
-          {/* Inaayah Web Arcade Hub Spotlight */}
+          {/* Inaayah Web Arcade Hub Spotlight (Daily Rotating Arcade Pick) */}
           <h3 className="game-row-heading" style={{ marginTop: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-            <span>Inaayah Web Arcade · Instant Browser Games</span>
+            <span>Inaayah Web Arcade · Instant Daily Browser Games</span>
             <a
               href="https://arcade.inaayah.dev"
               target="_blank"
@@ -196,26 +215,154 @@ export const GamesSection: React.FC<GamesSectionProps> = ({ isStandalonePage = f
             </a>
           </h3>
 
-          <article className="glass-panel game-card-compact" id="eyetest">
-            <div className="game-card-img-wrapper">
-              <img src="/images/eyetest-cover.jpg" alt="Optik: Daily EyeTest optical calibration game" className="game-card-img" loading="lazy" />
+          <article className="glass-panel game-card-compact" id="arcade-spotlight">
+            <div
+              className="game-card-img-wrapper"
+              style={
+                spotlightGame.coverImage
+                  ? undefined
+                  : {
+                      background: `radial-gradient(circle at 50% 42%, ${spotlightGame.accent}38 0%, #0B0D12 76%)`,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 10,
+                      padding: 16,
+                      position: 'relative',
+                    }
+              }
+            >
+              {spotlightGame.coverImage ? (
+                <img
+                  src={spotlightGame.coverImage}
+                  alt={`${spotlightGame.title} — ${spotlightGame.genre}`}
+                  className="game-card-img"
+                  loading="lazy"
+                />
+              ) : (
+                <>
+                  <div
+                    style={{
+                      width: 64,
+                      height: 64,
+                      borderRadius: 18,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 30,
+                      background: 'rgba(17, 25, 44, 0.85)',
+                      border: `1.5px solid ${spotlightGame.accent}88`,
+                      boxShadow: `0 10px 30px -8px ${spotlightGame.accent}66`,
+                    }}
+                    aria-hidden="true"
+                  >
+                    {spotlightGame.icon}
+                  </div>
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: 10,
+                      fontWeight: 700,
+                      letterSpacing: '0.1em',
+                      textTransform: 'uppercase',
+                      color: spotlightGame.accent,
+                      padding: '3px 9px',
+                      borderRadius: 999,
+                      background: 'rgba(9, 12, 18, 0.78)',
+                      border: `1px solid ${spotlightGame.accent}55`,
+                    }}
+                  >
+                    DAILY #{dayNumber}
+                  </span>
+                </>
+              )}
             </div>
+
             <div className="game-compact-content">
-              <span className="badge badge-cyan">Daily Browser Ritual · 10-Game Pool</span>
-              <h3>Optik: Daily EyeTest</h3>
-              <p>5 daily visual calibration rounds drawn from a rotating pool of 10 optical mini-games.</p>
-              <details className="game-details">
-                <summary>Game details <ChevronDown size={15} aria-hidden="true" /></summary>
-                <ul>
-                  <li>Rotating 10-challenge pool: Chroma, Centroid, Kerning, Bisect, Angle, Parallel, Symmetry, Aperture, Circumcenter &amp; Midtone.</li>
-                  <li>Pure 0–100% Optical Accuracy + 1.00×–1.25× Speed Multiplier.</li>
-                  <li>Instant ~3 KB SVG visual scorecards &amp; head-to-head challenge links.</li>
-                </ul>
-              </details>
+              <span className="badge badge-cyan">
+                Today&apos;s Arcade Pick · {spotlightGame.genre} · {spotlightGame.format}
+              </span>
+              <h3>{spotlightGame.title}</h3>
+              <p>{spotlightGame.tagline}</p>
+
+              {/* Quick-jump pills for popular instant-play daily games */}
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: 6,
+                  marginTop: 14,
+                }}
+              >
+                {quickPickGames.map((g) => {
+                  const isCurrent = g.id === spotlightGame.id;
+                  return (
+                    <a
+                      key={g.id}
+                      href={`https://arcade.inaayah.dev/${g.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 5,
+                        padding: '4px 10px',
+                        borderRadius: 999,
+                        fontSize: 11,
+                        fontWeight: 600,
+                        fontFamily: 'var(--font-mono)',
+                        textDecoration: 'none',
+                        color: isCurrent ? '#FFFFFF' : 'var(--text-secondary)',
+                        background: isCurrent
+                          ? 'rgba(59, 130, 246, 0.22)'
+                          : 'rgba(255, 255, 255, 0.04)',
+                        border: isCurrent
+                          ? '1px solid rgba(59, 130, 246, 0.55)'
+                          : '1px solid var(--border-subtle)',
+                      }}
+                    >
+                      <span aria-hidden="true">{g.icon}</span>
+                      <span>{g.id === 'eyetest' ? 'Optik' : g.title}</span>
+                    </a>
+                  );
+                })}
+              </div>
             </div>
+
             <div className="game-compact-actions">
-              <a href="https://arcade.inaayah.dev/eyetest" target="_blank" rel="noreferrer" className="btn btn-primary"><Play size={14} fill="currentColor" />Play Today&apos;s EyeTest <ArrowUpRight size={14} /></a>
-              <a href="https://arcade.inaayah.dev/" target="_blank" rel="noreferrer" className="btn btn-secondary"><Sparkles size={13} />All Arcade Games <ArrowUpRight size={13} /></a>
+              <a
+                href={`https://arcade.inaayah.dev/${spotlightGame.id}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-primary"
+              >
+                <Play size={14} fill="currentColor" />
+                Play {spotlightGame.id === 'eyetest' ? 'Optik' : spotlightGame.title}
+                <ArrowUpRight size={14} />
+              </a>
+              <a
+                href="https://arcade.inaayah.dev/"
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-secondary"
+              >
+                <Sparkles size={13} />
+                All Arcade Games
+                <ArrowUpRight size={13} />
+              </a>
+              <button
+                type="button"
+                onClick={() =>
+                  setSpotlightIndex((prev) => (prev + 1) % ARCADE_GAMES.length)
+                }
+                className="btn btn-secondary"
+                title="Preview another daily game from Inaayah Arcade"
+              >
+                <Shuffle size={13} />
+                Shuffle Pick
+              </button>
             </div>
           </article>
 
