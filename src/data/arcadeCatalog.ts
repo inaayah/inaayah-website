@@ -12,6 +12,26 @@ export interface ArcadeSpotlightGame {
 
 export const ARCADE_GAMES: readonly ArcadeSpotlightGame[] = [
   {
+    id: 'epoch',
+    title: 'Epoch',
+    genre: 'Timeline Order',
+    tagline: 'Sort 5 iconic historical inventions, space milestones, and discoveries from earliest to latest in 2 tries.',
+    accent: '#3B82F6',
+    icon: '⏳',
+    format: '5 Milestones · 1 Free Year Hint',
+    weight: 3,
+  },
+  {
+    id: 'chain',
+    title: 'Chain',
+    genre: 'Word Ladder',
+    tagline: 'Transform the starting 4-letter word into the goal word by changing one letter per rung.',
+    accent: '#10B981',
+    icon: '🔗',
+    format: '4-Letter Word Ladder · Smart Hint',
+    weight: 3,
+  },
+  {
     id: 'gauge',
     title: 'Gauge',
     genre: 'Physical Estimation',
