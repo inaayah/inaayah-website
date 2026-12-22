@@ -12,6 +12,26 @@ export interface ArcadeSpotlightGame {
 
 export const ARCADE_GAMES: readonly ArcadeSpotlightGame[] = [
   {
+    id: 'atlas',
+    title: 'Atlas',
+    genre: 'World Geography',
+    tagline: 'Match iconic flags, capital cities, and global landmarks across 5 fast daily geography rounds.',
+    accent: '#3B82F6',
+    icon: '🌍',
+    format: '5 Rapid Rounds · 2 Forgiving Tries',
+    weight: 3,
+  },
+  {
+    id: 'scale',
+    title: 'Scale',
+    genre: 'Higher or Lower',
+    tagline: 'Call Higher or Lower across 5 daily matchups—landmark heights, animal speeds, mountains, rivers, cities, and planets.',
+    accent: '#F59E0B',
+    icon: '↕️',
+    format: '5 Daily Matchups · 0-Second Rules',
+    weight: 3,
+  },
+  {
     id: 'epoch',
     title: 'Epoch',
     genre: 'Timeline Order',
