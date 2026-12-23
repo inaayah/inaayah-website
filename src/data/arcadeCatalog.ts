@@ -12,6 +12,16 @@ export interface ArcadeSpotlightGame {
 
 export const ARCADE_GAMES: readonly ArcadeSpotlightGame[] = [
   {
+    id: 'outlier',
+    title: 'Outlier',
+    genre: 'Odd One Out',
+    tagline: 'Spot the 1 item that breaks the hidden link across 5 snappy daily rounds spanning Science, Geography, Nature, Space, and History.',
+    accent: '#E63946',
+    icon: '🎯',
+    format: '5 Rapid Rounds · 2 Forgiving Tries',
+    weight: 3,
+  },
+  {
     id: 'atlas',
     title: 'Atlas',
     genre: 'World Geography',
@@ -289,7 +299,7 @@ export const ARCADE_GAMES: readonly ArcadeSpotlightGame[] = [
   },
 ];
 
-export const QUICK_PICK_IDS = ['eyetest', 'gauge', 'pulse', 'quartet', 'hive', 'meadow'] as const;
+export const QUICK_PICK_IDS = ['outlier', 'scale', 'atlas', 'eyetest', 'gauge', 'pulse'] as const;
 
 const ARCADE_EPOCH_UTC_MS = Date.UTC(2026, 9, 30); // 2026-10-30
 
@@ -300,7 +310,7 @@ export function getArcadeDayNumber(date: Date = new Date()): number {
 
 /**
  * Deterministic daily index into ARCADE_GAMES based on UTC calendar day.
- * Weighted toward instant-play hits while cycling cleanly across all 25 games.
+ * Weighted toward instant-play hits while cycling cleanly across all arcade games.
  */
 export function getDailyArcadeSpotlightIndex(date: Date = new Date()): number {
   const weightedPool: number[] = [];
